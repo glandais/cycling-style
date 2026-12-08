@@ -1,3 +1,13 @@
+# [1.1.0](https://github.com/glandais/cycling-style/compare/v1.0.1...v1.1.0) (2026-12-08)
+
+### Bug Fixes
+
+* handle numbered, quoted and partly matching names in labels ([54fac24](https://github.com/glandais/cycling-style/commit/54fac24979cbaa4c4941a3dc14356e34f46ec4fe))
+
+### Features
+
+* add bilingual labels and per-language styles ([6459d64](https://github.com/glandais/cycling-style/commit/6459d64ec741cfceaef50057dc7ee64d0e68ff20))
+
 ## [1.0.1](https://github.com/glandais/cycling-style/compare/v1.0.0...v1.0.1) (2026-11-12)
 
 
