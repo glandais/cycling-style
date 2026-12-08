@@ -11,8 +11,65 @@ const LANGUAGE_KEY = 'cycling-style:language';
 
 const NAME = ['to-string', ['get', 'name']];
 
-/** Whether the local name starts with a Latin letter (or a digit): those ranges end at U+024F and U+1EFF. */
-const IS_LATIN = ['any', ['<', NAME, 'ɐ'], ['all', ['>=', NAME, 'Ḁ'], ['<', NAME, 'ἀ']]];
+/** Characters that say nothing about the script of a name, such as those before the letters of "1-я улица" or "«Динамо»". */
+const NEUTRAL = ' \u00a00123456789０１２３４５６７８９!"#&\'()*+,-./:;[]_`´°·¡¿«»‹›‘’‚“”„′″ʹʻʼʾʿ‐‑–—…•№「」『』（）【】〈〉《》';
+
+/** How many leading neutral characters are skipped. Expressions have no loops: each one makes the style larger. */
+const MAX_NEUTRAL = 8;
+
+/** The local name from its first character that is not neutral. */
+const LETTERS = [
+	'slice',
+	NAME,
+	[
+		'case',
+		...Array.from({ length: MAX_NEUTRAL }, (_, i) => [['!', ['in', ['slice', NAME, i, i + 1], ['var', 'neutral']]], i]).flat(),
+		MAX_NEUTRAL,
+	],
+];
+
+/** Whether the first letter of the local name is Latin: those ranges end at U+024F and U+1EFF. */
+const IS_LATIN = [
+	'let',
+	'neutral',
+	NEUTRAL,
+	[
+		'let',
+		'letters',
+		LETTERS,
+		['any', ['<', ['var', 'letters'], 'ɐ'], ['all', ['>=', ['var', 'letters'], 'Ḁ'], ['<', ['var', 'letters'], 'ἀ']]],
+	],
+];
+
+/** Whether a character is a letter with a case. Scripts without case often have no spaces, so they always end a word. */
+const isCased = (character: Expression): Expression => ['!=', ['upcase', character], ['downcase', character]];
+
+/** Whether the translation found at `index` in the local name is not a part of a longer word. */
+const isWholeAt = (index: Expression): Expression => [
+	'let',
+	'start',
+	index,
+	[
+		'let',
+		'end',
+		['+', ['var', 'start'], ['length', ['var', 'translation']]],
+		[
+			'all',
+			['>=', ['var', 'start'], 0],
+			['!', isCased(['slice', NAME, ['-', ['var', 'start'], 1], ['var', 'start']])],
+			['!', isCased(['slice', NAME, ['var', 'end'], ['+', ['var', 'end'], 1]])],
+		],
+	],
+];
+
+const FIRST_INDEX = ['index-of', ['var', 'translation'], NAME];
+const SECOND_INDEX = ['index-of', ['var', 'translation'], NAME, ['+', FIRST_INDEX, 1]];
+
+/**
+ * Whether the local name already shows the translation, as "Bruxelles - Brussel" does, but not "Milano"
+ * for "Milan". The second occurrence matters for names such as "Terlano - Terlan".
+ */
+const IS_SHOWN = ['all', ['in', ['var', 'translation'], NAME], ['any', isWholeAt(FIRST_INDEX), isWholeAt(SECOND_INDEX)]];
 
 /**
  * The name to show next to the local one, or '' if there is nothing to add. It is the name in
@@ -32,8 +89,7 @@ function translation(language?: string): Expression {
 			'',
 			['to-string', ['coalesce', ['get', 'name_en'], ['get', 'name_sr-Latn']]],
 		],
-		// Many local names are already bilingual, such as "Bruxelles - Brussel".
-		['case', ['in', ['var', 'translation'], NAME], '', ['var', 'translation']],
+		['case', ['==', ['var', 'translation'], ''], '', IS_SHOWN, '', ['var', 'translation']],
 	];
 }
 
