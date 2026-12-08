@@ -4,4 +4,4 @@ body { display: flex; flex-direction: column; }
 #banner:hover { text-decoration: underline; }
 main { position: relative; flex: 1; min-height: 0; }
 main > #map { position: absolute; inset: 0; }
-#picker { position: absolute; z-index: 2; top: 10px; left: 10px; padding: 6px 8px; background: #fffe; border-radius: 4px; box-shadow: 0 0 0 2px #0000001a; }
+#picker { display: flex; flex-wrap: wrap; gap: 6px 12px; position: absolute; z-index: 2; top: 10px; left: 10px; padding: 6px 8px; background: #fffe; border-radius: 4px; box-shadow: 0 0 0 2px #0000001a; }

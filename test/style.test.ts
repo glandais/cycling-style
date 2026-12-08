@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
+import { createExpression, latest, validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import { osm } from '@versatiles/style';
 import type { StyleSpecification } from '@maplibre/maplibre-gl-style-spec';
+import { bilingual, LANGUAGES } from '../build/bilingual.ts';
 import { PATCHED_LAYER_IDS } from '../build/overrides.ts';
 import { toRoadStyle, WAY_OPACITY } from '../build/road.ts';
 import { buildDarkStyle, buildStyle } from '../build/style.ts';
@@ -94,5 +95,64 @@ describe('road cycling style', () => {
 		}
 		expect(road.layers.some((layer) => layer.id.endsWith('-underlay'))).toBe(false);
 		expect(find('cyclo-surface-road-fill')).toEqual(style.layers.find((layer) => layer.id === 'cyclo-surface-road-fill'));
+	});
+});
+
+describe('bilingual labels', () => {
+	const tokyo = { name: '東京都', name_fr: 'Tokyo', name_en: 'Tokyo' };
+	const hidaka = { name: '日高村', name_en: 'Hidaka' };
+	const london = { name: 'London', name_fr: 'Londres' };
+
+	/** The text a layer shows for a feature, at a zoom where every label is visible. */
+	function label(from: StyleSpecification, id: string, properties: Record<string, unknown>, zoom = 18): string {
+		const layout = from.layers.find((layer) => layer.id === id)!.layout as Record<string, unknown>;
+		const expression = createExpression(layout['text-field'], latest.layout_symbol['text-field'] as never);
+		if (expression.result === 'error') throw new Error(`${id}: ${expression.value.map((error) => error.message).join()}`);
+		return String(expression.value.evaluateWithoutErrorHandling({ zoom }, { type: 1, properties } as never));
+	}
+
+	it('translates every label that shows a name', () => {
+		const named = style.layers.filter((layer) => JSON.stringify(layer.layout ?? {}).includes('["get","name"]'));
+		expect(named.length).toBeGreaterThan(30);
+		for (const { id } of named) expect(label(style, id, hidaka), id).toMatch(/^日高村(\n| {2})Hidaka/);
+	});
+
+	it.each([
+		['a translation', tokyo, '東京都\nTokyo', '東京都\nTokyo'],
+		['English only', hidaka, '日高村\nHidaka', '日高村\nHidaka'],
+		['Serbian Latin only', { name: 'Отањ', 'name_sr-Latn': 'Otanj' }, 'Отањ\nOtanj', 'Отањ\nOtanj'],
+		['no translation', { name: '扇島' }, '扇島', '扇島'],
+		['a Latin name', london, 'London', 'London\nLondres'],
+		['a Latin name with English only', { name: 'Bretagne', name_en: 'Brittany' }, 'Bretagne', 'Bretagne'],
+		['a Vietnamese name', { name: 'Ấp Bắc', name_en: 'Ap Bac' }, 'Ấp Bắc', 'Ấp Bắc'],
+		['a name that contains its translation', { name: 'Bruxelles - Brussel', name_fr: 'Bruxelles' }, 'Bruxelles - Brussel', 'Bruxelles - Brussel'],
+		['no local name', { name_fr: 'Londres', name_en: 'London' }, '', ''],
+	])('handles %s', (_, properties, published, french) => {
+		expect(label(style, 'label-place-village', properties)).toBe(published);
+		expect(label(bilingual(style, 'fr'), 'label-place-village', properties)).toBe(french);
+	});
+
+	it('keeps both names on one line along streets, and the elevation of peaks', () => {
+		expect(label(style, 'label-street-primary', hidaka)).toBe('日高村  Hidaka');
+		expect(label(style, 'cyclo-poi-peak', { name: '富士山', name_en: 'Mount Fuji', ele: 3776 })).toBe('富士山\nMount Fuji\n3776 m');
+		expect(label(style, 'cyclo-poi-14', hidaka, 16)).toBe('');
+	});
+
+	it('publishes languages that the tiles have', () => {
+		const tiles = JSON.stringify(style.sources);
+		for (const language of LANGUAGES) expect(tiles, language).toContain(`"name_${language}"`);
+	});
+
+	it('switches language on every variant without changing the original', () => {
+		const road = toRoadStyle(style);
+		for (const variant of [style, buildDarkStyle(style), road, buildDarkStyle(road)]) {
+			const before = structuredClone(variant);
+			const french = bilingual(variant, 'fr');
+			expect(validateStyleMin(french)).toEqual([]);
+			expect(label(french, 'label-place-city', london)).toBe('London\nLondres');
+			expect(bilingual(french, 'de')).toEqual(bilingual(variant, 'de'));
+			expect(bilingual(french).layers).toEqual(variant.layers);
+			expect(variant).toEqual(before);
+		}
 	});
 });
