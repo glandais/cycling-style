@@ -126,10 +126,37 @@ describe('bilingual labels', () => {
 		['a Latin name with English only', { name: 'Bretagne', name_en: 'Brittany' }, 'Bretagne', 'Bretagne'],
 		['a Vietnamese name', { name: 'Ấp Bắc', name_en: 'Ap Bac' }, 'Ấp Bắc', 'Ấp Bắc'],
 		['a name that contains its translation', { name: 'Bruxelles - Brussel', name_fr: 'Bruxelles' }, 'Bruxelles - Brussel', 'Bruxelles - Brussel'],
+		['a translation that is only a part of a word', { name: 'Milano', name_fr: 'Milan' }, 'Milano', 'Milano\nMilan'],
+		['a translation that ends a longer word', { name: 'Montréal', name_fr: 'réal' }, 'Montréal', 'Montréal\nréal'],
+		['a translation after a longer word', { name: 'Terlano - Terlan', name_fr: 'Terlan' }, 'Terlano - Terlan', 'Terlano - Terlan'],
+		['names separated by a slash', { name: 'Biel/Bienne', name_fr: 'Bienne' }, 'Biel/Bienne', 'Biel/Bienne'],
+		['names separated by a space', { name: '中環 Central', name_en: 'Central' }, '中環 Central', '中環 Central'],
+		['names without a separator', { name: '中環Central', name_en: 'Central' }, '中環Central', '中環Central'],
+		['a name equal to its translation', { name: 'Paris', name_fr: 'Paris' }, 'Paris', 'Paris'],
 		['no local name', { name_fr: 'Londres', name_en: 'London' }, '', ''],
 	])('handles %s', (_, properties, published, french) => {
 		expect(label(style, 'label-place-village', properties)).toBe(published);
 		expect(label(bilingual(style, 'fr'), 'label-place-village', properties)).toBe(french);
+	});
+
+	it.each([
+		['1-я Тверская-Ямская улица', '1st Tverskaya-Yamskaya Street'],
+		['«Динамо»', 'Dinamo'],
+		['«1905 года»', '1905 Street'],
+		['28ης Οκτωβρίου', '28 October Street'],
+		['「東京」', 'Tokyo'],
+	])('translates %s, whose first letter is not Latin', (name, name_en) => {
+		expect(label(style, 'label-place-village', { name, name_en })).toBe(`${name}\n${name_en}`);
+	});
+
+	it.each(['’s-Hertogenbosch', 'ʻEwa Beach', '«Élysée»', '7-Eleven', '1905', '10 000 000 000'])('leaves %s alone', (name) => {
+		expect(label(style, 'label-place-village', { name, name_en: 'Other' })).toBe(name);
+	});
+
+	it('shows the elevation of peaks only when there is one', () => {
+		expect(label(style, 'cyclo-poi-peak', { name: 'Puy' })).toBe('Puy');
+		expect(label(style, 'cyclo-poi-peak', { name: 'Puy', ele: 0 })).toBe('Puy\n0 m');
+		expect(label(style, 'cyclo-poi-peak', {})).toBe('');
 	});
 
 	it('keeps both names on one line along streets, and the elevation of peaks', () => {

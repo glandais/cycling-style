@@ -122,7 +122,7 @@ export function poiLayers(): Layer[] {
 				['zoom'],
 				NO_TEXT,
 				13,
-				['format', ...nameSections(), ['concat', '\n', ['coalesce', ['to-string', ['get', 'ele']], ''], ' m'], {}],
+				['format', ...nameSections(), ['case', ['has', 'ele'], ['concat', '\n', ['to-string', ['get', 'ele']], ' m'], ''], {}],
 			],
 			'text-font': ['noto_sans_regular'],
 			'text-size': 10,
