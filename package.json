@@ -9,6 +9,11 @@
     "./style-dark.json": "./dist/style-dark.json",
     "./style-road.json": "./dist/style-road.json",
     "./style-road-dark.json": "./dist/style-road-dark.json",
+    "./style*.json": "./dist/style*.json",
+    "./bilingual.js": {
+      "types": "./dist/bilingual.d.ts",
+      "default": "./dist/bilingual.js"
+    },
     "./sprites/*": "./dist/sprites/*",
     "./package.json": "./package.json"
   },
@@ -26,7 +31,7 @@
     "build:package": "tsx build/package.ts",
     "sheets": "tsx build/sheets.ts",
     "dev": "vite",
-    "site": "vite build",
+    "site": "vite build && tsx build/languages.ts dist-site",
     "test": "vitest run --root .",
     "typecheck": "tsc --noEmit",
     "semantic-release": "semantic-release",

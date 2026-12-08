@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { inlineSources, osm } from '@versatiles/style';
 import type { LayerSpecification, StyleSpecification } from '@maplibre/maplibre-gl-style-spec';
+import { translateLabels } from './bilingual.ts';
 import { toDarkStyle } from './dark.ts';
 import { osmColors } from './palette.ts';
 import { applyOverrides } from './overrides.ts';
@@ -74,7 +75,7 @@ export async function buildStyle(spriteUrl = SPRITE_URL): Promise<StyleSpecifica
 		},
 	});
 	style.name = 'cycling-style';
-	style.layers = assembleLayers(insertPatterns(applyOverrides(style.layers)));
+	style.layers = assembleLayers(translateLabels(insertPatterns(applyOverrides(style.layers))));
 	return inlineSources(style);
 }
 

@@ -1,4 +1,5 @@
 import type { LayerSpecification } from '@maplibre/maplibre-gl-style-spec';
+import { nameSections } from './bilingual.ts';
 import { SOURCE } from './roads.ts';
 
 type Layer = LayerSpecification;
@@ -63,13 +64,14 @@ const GROUPS: { minzoom: number; rules: Rule[] }[] = [
 	},
 ];
 
-const name = ['coalesce', ['get', 'name'], ''];
+/** No text, with the type of a `format` expression: every output of a `step` must have the same type. */
+const NO_TEXT = ['format', '', {}];
 
 const ruleTest = (rule: Rule) => ['in', ['get', rule.key], ['literal', rule.values]];
 
 /** Names appear from raster zoom 18, as in CyclOSM. */
 const NAME_LAYOUT = {
-	'text-field': ['step', ['zoom'], '', 17, name],
+	'text-field': ['step', ['zoom'], NO_TEXT, 17, ['format', ...nameSections()]],
 	'text-font': ['noto_sans_regular'],
 	'text-size': 10,
 	'text-anchor': 'top',
@@ -118,9 +120,9 @@ export function poiLayers(): Layer[] {
 			'text-field': [
 				'step',
 				['zoom'],
-				'',
+				NO_TEXT,
 				13,
-				['concat', name, '\n', ['coalesce', ['to-string', ['get', 'ele']], ''], ' m'],
+				['format', ...nameSections(), ['concat', '\n', ['coalesce', ['to-string', ['get', 'ele']], ''], ' m'], {}],
 			],
 			'text-font': ['noto_sans_regular'],
 			'text-size': 10,

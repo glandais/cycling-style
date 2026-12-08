@@ -20,8 +20,9 @@ vector tiles (Shortbread 1.1) and inspired by [CyclOSM](https://www.cyclosm.org)
 - 🌗 **Light and dark** variants of every style
 - 🛣️ **Road cycling** variants, where paths and tracks barely show
 - 📍 **POIs for the ride** (bike shops, bike rental, drinking water, camp sites…), from zoom 14
+- 🌍 **Bilingual labels**: local names, with a readable translation below
 - 🔑 **No API key**: tiles, fonts and base sprites are served by `tiles.versatiles.org`
-- 📦 **Plain JSON**: four MapLibre style documents, with no runtime dependency
+- 📦 **Plain JSON**: MapLibre style documents, with no runtime dependency
 
 ## Variants
 
@@ -103,6 +104,40 @@ new maplibregl.Map({
 	</body>
 </html>
 ```
+
+## Label language
+
+Labels show the local name. When it is not in Latin script, the English name is added below it
+(東京都 / Tokyo), or the Serbian Latin one if there is no English name. Along streets and rivers, both
+names are on the same line.
+
+Each variant is also published with names in a given language, below the local ones: add the language
+code before `.json`, as in `style.fr.json` or `style-road-dark.fr.json`. The languages are `en`, `fr`,
+`de`, `es`, `it`, `nl`, `pt` and `pl`.
+
+```
+https://cdn.jsdelivr.net/npm/@glandais/cycling-style@1/dist/style.fr.json
+```
+
+For any other language of the tiles, pass the style through `bilingual()`:
+
+```js
+import style from '@glandais/cycling-style/style.json' with { type: 'json' };
+import { bilingual } from '@glandais/cycling-style/bilingual.js';
+
+new maplibregl.Map({ container: 'map', style: bilingual(style, 'ja') });
+```
+
+| Local name | Available translations | `style.json`    | `style.fr.json`  |
+| ---------- | ---------------------- | --------------- | ---------------- |
+| London     | fr: Londres            | London          | London / Londres |
+| 日高村     | en: Hidaka             | 日高村 / Hidaka | 日高村 / Hidaka  |
+| Bretagne   | en: Brittany           | Bretagne        | Bretagne         |
+| 扇島       | none                   | 扇島            | 扇島             |
+
+The language is a code of the tiles, such as `fr`, `de` or `zh-Hans`, not a locale such as `fr-FR`.
+`bilingual()` returns a copy and works on the four variants. Translations come from OpenStreetMap:
+nothing is transliterated, so places without any translation only show their local name.
 
 ## Self-hosting
 

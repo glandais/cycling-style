@@ -1,12 +1,13 @@
 import { inlineSources, osm } from '@versatiles/style';
 import { Map as MapLibreMap, NavigationControl, type StyleSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { bilingual, LANGUAGES } from '../build/bilingual.ts';
 import { loadCyclingStyle } from './cycling-style.ts';
 
 const CYCLING = ['cycling-style', 'cycling-style-dark', 'cycling-style-road', 'cycling-style-road-dark'];
 
-function loadStyle(name: string): Promise<StyleSpecification> {
-	if (CYCLING.includes(name)) return loadCyclingStyle(name);
+async function loadStyle(name: string, language: string): Promise<StyleSpecification> {
+	if (CYCLING.includes(name)) return bilingual(await loadCyclingStyle(name), language || undefined);
 	return inlineSources(
 		osm({
 			theme: name as (typeof osm.palettes)[number],
@@ -29,12 +30,23 @@ const addGroup = (label: string, names: readonly string[]) => {
 addGroup('Cycling', CYCLING);
 addGroup('VersaTiles', osm.palettes);
 
-const requested = new URLSearchParams(location.search).get('style');
+const languagePicker = document.querySelector<HTMLSelectElement>('#language')!;
+const languageNames = new Intl.DisplayNames('en', { type: 'language' });
+languagePicker.append(new Option('Default', ''), ...LANGUAGES.map((code) => new Option(languageNames.of(code), code)));
+
+const params = new URLSearchParams(location.search);
+const requested = params.get('style');
 picker.value = requested && [...CYCLING, ...osm.palettes].includes(requested as never) ? requested : CYCLING[0];
+const requestedLanguage = params.get('lang') ?? '';
+languagePicker.value = LANGUAGES.includes(requestedLanguage) ? requestedLanguage : '';
+
+/** The VersaTiles styles only show local names. */
+const updateLanguagePicker = () => (languagePicker.disabled = !CYCLING.includes(picker.value));
+updateLanguagePicker();
 
 const map = new MapLibreMap({
 	container: 'map',
-	style: await loadStyle(picker.value),
+	style: await loadStyle(picker.value, languagePicker.value),
 	center: [2.3522, 48.8566],
 	zoom: 14,
 	maxZoom: 20,
@@ -42,17 +54,23 @@ const map = new MapLibreMap({
 });
 map.addControl(new NavigationControl());
 
-picker.addEventListener('change', async () => {
+async function update(): Promise<void> {
+	updateLanguagePicker();
 	const name = picker.value;
-	const style = await loadStyle(name);
+	const language = languagePicker.value;
+	const style = await loadStyle(name, language);
 	// A slower, earlier selection must not replace the current one.
-	if (name !== picker.value) return;
+	if (name !== picker.value || language !== languagePicker.value) return;
 	const url = new URL(location.href);
 	url.searchParams.set('style', name);
+	if (language) url.searchParams.set('lang', language);
+	else url.searchParams.delete('lang');
 	history.replaceState(null, '', url);
 	// Sprites and layers differ between styles, so MapLibre must rebuild everything.
 	map.setStyle(style, { diff: false });
-});
+}
+picker.addEventListener('change', update);
+languagePicker.addEventListener('change', update);
 
 // Exposed for debugging and automated checks.
 Object.assign(window, { map });

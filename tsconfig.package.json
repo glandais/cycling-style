@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "declaration": true,
+    "stripInternal": true,
+    "rootDir": "build",
+    "outDir": "dist",
+    "types": []
+  },
+  "include": [],
+  "files": ["build/bilingual.ts"]
+}
