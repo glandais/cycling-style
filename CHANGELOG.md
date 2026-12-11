@@ -1,3 +1,9 @@
+## [1.1.1](https://github.com/glandais/cycling-style/compare/v1.1.0...v1.1.1) (2026-12-11)
+
+### Performance Improvements
+
+* draw one-way arrows and transit icons without SDF ([9e1cf4a](https://github.com/glandais/cycling-style/commit/9e1cf4a7d6d2688b4ae291f8e1303c96f5f37d39))
+
 # [1.1.0](https://github.com/glandais/cycling-style/compare/v1.0.1...v1.1.0) (2026-12-08)
 
 ### Bug Fixes
