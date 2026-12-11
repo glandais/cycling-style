@@ -52,6 +52,17 @@ describe('generated style', () => {
 		expect([...used].sort()).toEqual([...sprite].sort());
 	});
 
+	it('draws icons that are already coloured, which render faster than SDF ones', () => {
+		for (const layer of style.layers.filter((layer) => layer.type === 'symbol')) {
+			// All the icons of the VersaTiles sprite are SDF, except its fill patterns.
+			expect(JSON.stringify(layer), layer.id).not.toContain('"base:');
+		}
+		for (const name of ['cyclo', 'cyclo@2x', 'cyclo-dark', 'cyclo-dark@2x']) {
+			const sprite: Record<string, { sdf?: boolean }> = JSON.parse(readFileSync(`public/sprites/${name}.json`, 'utf8'));
+			expect(Object.values(sprite).some(({ sdf }) => sdf), name).toBe(false);
+		}
+	});
+
 	it('draws every Shortbread area kind that CyclOSM styles', () => {
 		const fills = JSON.stringify(style.layers.filter((layer) => layer.type === 'fill'));
 		for (const kind of ['canal', 'brownfield', 'swamp', 'marsh', 'bog', 'orchard', 'vineyard', 'quarry', 'scree', 'danger_area']) {

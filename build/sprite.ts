@@ -29,16 +29,24 @@ async function renderPattern(source: string, ratio: 1 | 2): Promise<{ input: Buf
 }
 
 async function renderSheet(ratio: 1 | 2, dark: boolean): Promise<void> {
-	const size = ICON_SIZE * ratio;
 	const icons = await Promise.all(
-		ICONS.map(async ({ name, source, color }) => {
+		ICONS.map(async ({ name, source, color, width: boxWidth = ICON_SIZE, height: boxHeight = ICON_SIZE, margin: boxMargin = 0 }) => {
+			const [width, height, margin] = [boxWidth * ratio, boxHeight * ratio, boxMargin * ratio];
+			const background = { r: 0, g: 0, b: 0, alpha: 0 };
 			const svg = recolor(await readFile(source, 'utf8'), dark ? darkColor(color)! : color);
 			// Rendered well above the target size, so that small icons are downscaled rather than blurred.
-			const input = await sharp(Buffer.from(svg), { density: 72 * 16 })
-				.resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-				.png()
-				.toBuffer();
-			return { name, input, width: size, height: size, w: size + 2 * PADDING, h: size + 2 * PADDING, x: 0, y: 0 };
+			let image = sharp(Buffer.from(svg), { density: 72 * 16 });
+			if (margin > 0) {
+				// The box is added before downscaling, which keeps the fractional size of the shape.
+				const large = await image
+					.resize(width * 16, (height - 2 * margin) * 16, { fit: 'contain', background })
+					.extend({ top: margin * 16, bottom: margin * 16, background })
+					.png()
+					.toBuffer();
+				image = sharp(large);
+			}
+			const input = await image.resize(width, height, { fit: 'contain', background }).png().toBuffer();
+			return { name, input, width, height, w: width + 2 * PADDING, h: height + 2 * PADDING, x: 0, y: 0 };
 		})
 	);
 	const patterns = await Promise.all(

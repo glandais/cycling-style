@@ -33,6 +33,12 @@ const MINOR_STREET: [number, number][] = [[15, 9], [16, 11], [18, 12]];
 
 const waterLabel: Patch = { layout: { 'text-font': ['noto_sans_regular_italic'] } };
 
+/** Replaces an SDF icon, slow in @versatiles/png-renderer, with one already coloured. Undefined removes the property. */
+const transitIcon = (icon: string): Patch => ({
+	layout: { 'icon-image': `cyclo:${icon}` },
+	paint: { 'icon-color': undefined },
+});
+
 /** Adjustments of layers inherited from VersaTiles, by layer id. */
 const PATCHES: Record<string, Patch> = {
 	'land-grass': {
@@ -86,10 +92,19 @@ const PATCHES: Record<string, Patch> = {
 	'label-water-area-large': waterLabel,
 	'label-water-area-medium': waterLabel,
 	'label-water-area-small': waterLabel,
+
+	'symbol-transit-airport': transitIcon('airport'),
+	'symbol-transit-airfield': transitIcon('airfield'),
+	'symbol-transit-station': transitIcon('rail'),
+	'symbol-transit-tram': transitIcon('tram'),
+	'symbol-transit-bus': transitIcon('bus'),
 };
 
 /** The ids this module expects to find, so that a VersaTiles update cannot silently drop a patch. */
 export const PATCHED_LAYER_IDS = Object.keys(PATCHES);
+
+const merge = (base: object | undefined, patch: object | undefined) =>
+	Object.fromEntries(Object.entries({ ...base, ...patch }).filter(([, value]) => value !== undefined));
 
 export function applyOverrides(layers: LayerSpecification[]): LayerSpecification[] {
 	return layers.map((layer) => {
@@ -100,8 +115,8 @@ export function applyOverrides(layers: LayerSpecification[]): LayerSpecification
 			...layer,
 			...(minzoom === undefined ? {} : { minzoom }),
 			...(filter === undefined ? {} : { filter }),
-			paint: { ...layer.paint, ...paint },
-			layout: { ...layer.layout, ...layout },
+			paint: merge(layer.paint, paint),
+			layout: merge(layer.layout, layout),
 		} as LayerSpecification;
 	});
 }

@@ -21,9 +21,7 @@ The generated layers build on [`@versatiles/style`](https://github.com/versatile
 All icons and fill patterns in `public/sprites/` come from CC0 1.0 sources (icons are recoloured):
 
 - `symbols/openstreetmap-carto` from CyclOSM.
-- `icons/` from `@versatiles/style` (Maki and VersaTiles sets).
-
-The one-way arrow comes from the VersaTiles sprite served at runtime.
+- `icons/` from `@versatiles/style` (Maki, Temaki and VersaTiles sets).
 
 ## Fonts
 

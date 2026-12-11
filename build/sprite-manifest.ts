@@ -12,10 +12,18 @@ const COLORS = {
 	common: '#666666',
 	nature: '#284623',
 	peak: '#d08f55',
+	oneway: '#777777',
+	onewayCycle: '#ddddff',
 };
 
+/** Drawn at its final size: when MapLibre shrinks an icon, pixels of its neighbours in the sprite show up around it. */
+const ONEWAY = { source: `${VERSATILES}/versatiles/oneway.svg`, width: 6, height: 10, margin: 2 };
+
+/** Box of the VersaTiles icons that these replace: the margin sets the distance to the label. */
+const TRANSIT = { color: COLORS.common, width: 32, height: 32, margin: 5 };
+
 /** Every icon of the sprite. All sources are CC0: see LICENSES.md. */
-export const ICONS: { name: string; source: string; color: string }[] = [
+export const ICONS: { name: string; source: string; color: string; width?: number; height?: number; margin?: number }[] = [
 	{ name: 'bicycle', source: `${VERSATILES}/maki/bicycle.svg`, color: COLORS.bicycle },
 	{ name: 'bicycle_rental', source: `${VERSATILES}/maki/bicycle-share.svg`, color: COLORS.rental },
 	{ name: 'bicycle_parking', source: `${CARTO}/amenity/parking.svg`, color: COLORS.parking },
@@ -46,6 +54,13 @@ export const ICONS: { name: string; source: string; color: string }[] = [
 	{ name: 'hospital', source: `${VERSATILES}/maki/hospital.svg`, color: COLORS.health },
 	{ name: 'doctors', source: `${CARTO}/amenity/doctors.svg`, color: COLORS.health },
 	{ name: 'peak', source: `${CARTO}/natural/peak.svg`, color: COLORS.peak },
+	{ name: 'airport', source: `${VERSATILES}/maki/airport.svg`, ...TRANSIT },
+	{ name: 'airfield', source: `${VERSATILES}/maki/airfield.svg`, ...TRANSIT },
+	{ name: 'rail', source: `${VERSATILES}/maki/rail.svg`, ...TRANSIT },
+	{ name: 'tram', source: `${VERSATILES}/temaki/tram.svg`, ...TRANSIT },
+	{ name: 'bus', source: `${VERSATILES}/temaki/bus.svg`, ...TRANSIT },
+	{ name: 'oneway', color: COLORS.oneway, ...ONEWAY },
+	{ name: 'oneway_cycle', color: COLORS.onewayCycle, ...ONEWAY },
 ];
 
 /** Fill patterns of base.mss, kept in their original colours and at their original size. */

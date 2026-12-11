@@ -398,7 +398,7 @@ export function roadLayers(level: Level): Layer[] {
 	return [casing, fill, ...roadSurfaceLayers(level), ...wayLayers(level)];
 }
 
-/** One-way arrows, from raster zoom 15. They use the arrow of the VersaTiles sprite, pinned with the package. */
+/** One-way arrows, from raster zoom 15. The icons are already coloured: SDF icons are slow in @versatiles/png-renderer. */
 export function onewayLayer(): Layer {
 	return {
 		id: 'cyclo-oneway',
@@ -408,14 +408,12 @@ export function onewayLayer(): Layer {
 		minzoom: 14,
 		filter: ['all', ['==', get('oneway'), true], kindIn([...ROAD_KINDS, 'path', 'cycleway', 'track'])],
 		layout: {
-			'icon-image': 'base:marking-oneway',
-			'icon-size': 0.4,
+			'icon-image': ['match', get('kind'), ['path', 'cycleway'], 'cyclo:oneway_cycle', 'cyclo:oneway'],
 			'icon-rotate': ['case', ['==', get('oneway_reverse'), true], -90, 90],
 			'icon-rotation-alignment': 'map',
 			'symbol-placement': 'line',
 			'symbol-spacing': 100,
 		},
-		paint: { 'icon-color': ['match', get('kind'), ['path', 'cycleway'], '#ddddff', '#777777'] },
 	} as unknown as Layer;
 }
 
