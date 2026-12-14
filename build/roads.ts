@@ -8,6 +8,8 @@ export type Level = 'tunnel' | 'surface' | 'bridge';
 type Expression = unknown[];
 type Layer = LayerSpecification;
 
+/** First MapLibre zoom of the single line that stands for major roads. */
+const LOW_ZOOM = 5;
 /** First MapLibre zoom of the width tables, i.e. CyclOSM raster zoom 11. */
 const TABLE_ZOOM = 10;
 /** Last MapLibre zoom of the width tables, i.e. CyclOSM raster zoom 18, where its widths stop growing. */
@@ -19,8 +21,8 @@ type RoadClass = {
 	fill: number[];
 	/** Casing width per side in px for the same zooms. */
 	casing: number[];
-	/** Width of the single line drawn at MapLibre zooms 8 and 9, if any. */
-	low?: [number, number];
+	/** Width of the single line drawn at MapLibre zooms 5 to 9, if any. Zooms 5 to 7 are our addition for orientation. */
+	low?: number[];
 };
 
 // Values from the @rdz variables in roads.mss. Draw order goes from the first class to the last.
@@ -31,10 +33,10 @@ const ROADS: RoadClass[] = [
 	{ kinds: ['residential'], fill: [0, 0.5, 1, 1, 2, 4, 8, 14], casing: [0.2, 0.25, 0.6, 1, 1, 1, 1, 1.75] },
 	{ kinds: ['unclassified'], fill: [0, 1, 1.5, 2, 3, 6, 10, 16], casing: [0.35, 1, 0.8, 1, 1, 1, 1, 1.75] },
 	{ kinds: ['tertiary'], fill: [0, 1, 2, 2, 3, 6, 10, 16], casing: [0.4, 1, 1, 1, 1, 1, 1, 1.75] },
-	{ kinds: ['secondary'], fill: [0.8, 1.2, 2, 2.8, 4, 8, 14, 20], casing: [0.8, 1, 1, 1, 1, 1.25, 1.25, 2], low: [0.6, 1] },
-	{ kinds: ['primary'], fill: [0.8, 1.2, 2, 2.8, 4, 8, 14, 20], casing: [0.8, 1, 1, 1, 1, 1.25, 1.25, 2], low: [1, 1] },
-	{ kinds: ['trunk'], fill: [1.2, 2, 3, 4, 6, 10, 16, 23], casing: [1, 1, 1, 1, 1.25, 1.25, 1.5, 2], low: [1, 1] },
-	{ kinds: ['motorway'], fill: [1.2, 2, 3, 4, 6, 10, 16, 23], casing: [1, 1, 1, 1, 1.25, 1.25, 1.5, 2], low: [1, 1] },
+	{ kinds: ['secondary'], fill: [0.8, 1.2, 2, 2.8, 4, 8, 14, 20], casing: [0.8, 1, 1, 1, 1, 1.25, 1.25, 2], low: [0, 0, 0, 0.6, 1] },
+	{ kinds: ['primary'], fill: [0.8, 1.2, 2, 2.8, 4, 8, 14, 20], casing: [0.8, 1, 1, 1, 1, 1.25, 1.25, 2], low: [0, 0, 0, 1, 1] },
+	{ kinds: ['trunk'], fill: [1.2, 2, 3, 4, 6, 10, 16, 23], casing: [1, 1, 1, 1, 1.25, 1.25, 1.5, 2], low: [0, 0.5, 0.8, 1, 1] },
+	{ kinds: ['motorway'], fill: [1.2, 2, 3, 4, 6, 10, 16, 23], casing: [1, 1, 1, 1, 1.25, 1.25, 1.5, 2], low: [0.5, 0.7, 0.9, 1, 1] },
 ];
 
 const ROAD_KINDS = ROADS.flatMap((road) => road.kinds);
@@ -42,7 +44,8 @@ const MINOR_ROAD_KINDS = ['service', 'busway', 'living_street', 'residential', '
 
 const WAY_WIDTHS = {
 	cycle: [0.4, 0.7, 1, 2, 2, 2, 3, 4],
-	path: [0.15, 0.5, 0.65, 1, 1.25, 1.25, 2, 2.5],
+	// Our choice from zoom 13: CyclOSM's 1 to 1.25 px get lost in forests and scree.
+	path: [0.15, 0.5, 0.65, 1.2, 1.5, 1.75, 2.25, 2.75],
 	track: [0.15, 0.5, 1, 1.5, 2, 3, 4, 7],
 	footway: [0, 0, 0.2, 0.25, 0.5, 0.75, 1.5, 2],
 	steps: [0, 0, 0.3, 0.5, 0.8, 1.25, 3, 3.5],
@@ -64,7 +67,7 @@ function tableValue(table: number[], zoom: number): number {
 	return table[Math.max(0, Math.min(table.length - 1, zoom - TABLE_ZOOM))];
 }
 
-function zoomRamp(valueAt: (zoom: number) => unknown, firstZoom = 7): Expression {
+function zoomRamp(valueAt: (zoom: number) => unknown, firstZoom = LOW_ZOOM): Expression {
 	const stops: unknown[] = [];
 	for (let zoom = firstZoom; zoom <= MAX_ZOOM; zoom++) stops.push(zoom, valueAt(zoom));
 	return ['interpolate', ['linear'], ['zoom'], ...stops];
@@ -76,8 +79,7 @@ function matchKind(valueOf: (road: RoadClass) => number): Expression {
 
 function roadFillWidth(zoom: number): number | Expression {
 	return matchKind((road) => {
-		if (zoom < 8) return 0;
-		if (zoom < TABLE_ZOOM) return road.low?.[zoom - 8] ?? 0;
+		if (zoom < TABLE_ZOOM) return road.low?.[zoom - LOW_ZOOM] ?? 0;
 		return tableValue(road.fill, zoom);
 	});
 }
@@ -131,13 +133,13 @@ function roadLowColor(): Expression {
 		'secondary',
 		c.secondaryCase,
 		'trunk',
-		['case', bicycleIs('yes'), c.motorwayCycle, c.motorway],
-		c.motorway,
+		['case', bicycleIs('yes'), c.motorwayCycle, c.motorwayLow],
+		c.motorwayLow,
 	];
 }
 
 function roadCasingColor(level: Level): unknown {
-	const color = [
+	const color = (tertiary: string, standard: string) => [
 		'match',
 		get('kind'),
 		['motorway', 'trunk'],
@@ -147,13 +149,15 @@ function roadCasingColor(level: Level): unknown {
 		'secondary',
 		c.secondaryCase,
 		'tertiary',
-		c.tertiaryCase,
+		tertiary,
 		['living_street', 'pedestrian'],
 		c.pedestrianCase,
-		c.standardCase,
+		standard,
 	];
+	const far = color(c.tertiaryCaseFar, c.standardCaseFar);
 	// CyclOSM only draws the dark bridge casing from raster zoom 14.
-	return level === 'bridge' ? ['step', ['zoom'], color, 13, c.bridgeCase] : color;
+	if (level === 'bridge') return ['step', ['zoom'], far, 13, c.bridgeCase];
+	return ['interpolate', ['linear'], ['zoom'], 12, far, 15, color(c.tertiaryCase, c.standardCase)];
 }
 
 const roadSortKey: Expression = ['match', get('kind'), ...ROADS.flatMap((road, i) => [road.kinds, i]), 0];
@@ -245,10 +249,12 @@ type WayClass = {
 	surfaces: SurfaceClass[];
 	/** Colour and opacity of the line under the dashes. */
 	background: [string, number];
+	/** Whether that line is wider than the way and drawn under solid ways too, to lift them off forests and textures. */
+	halo?: boolean;
 };
 
 const sameColor = (color: unknown): Record<Level, unknown> => ({ tunnel: color, surface: color, bridge: color });
-const WHITE_UNDERLAY: [string, number] = ['#ffffff', 0.4];
+const WHITE_UNDERLAY: [string, number] = ['#ffffff', 0.55];
 
 const designated: Expression = ['all', kindIn(['path', 'footway']), bicycleIs('yes')];
 
@@ -260,6 +266,7 @@ const WAYS: WayClass[] = [
 		color: { ...sameColor(c.footway), tunnel: c.footwayTunnel },
 		surfaces: ['cyclocross', 'mtb', 'unknown'],
 		background: WHITE_UNDERLAY,
+		halo: true,
 	},
 	{
 		id: 'steps',
@@ -268,25 +275,28 @@ const WAYS: WayClass[] = [
 		color: sameColor(c.footway),
 		surfaces: [],
 		background: WHITE_UNDERLAY,
+		halo: true,
 	},
 	{
 		id: 'track',
 		filter: ['==', get('kind'), 'track'],
 		table: WAY_WIDTHS.track,
-		color: sameColor(['case', bicycleIs('no'), c.noBicycle, c.track]),
+		color: sameColor(['case', bicycleIs('no'), c.noBicycleWay, c.track]),
 		surfaces: ['cyclocross', 'mtb', 'unknown'],
 		background: WHITE_UNDERLAY,
+		halo: true,
 	},
 	{
 		id: 'path',
 		filter: ['all', ['==', get('kind'), 'path'], ['!=', get('bicycle'), 'yes']],
 		table: WAY_WIDTHS.path,
 		color: {
-			...sameColor(['case', bicycleIs('no'), c.noBicycle, c.path]),
-			tunnel: ['case', bicycleIs('no'), c.noBicycle, c.pathTunnel],
+			...sameColor(['case', bicycleIs('no'), c.noBicycleWay, c.path]),
+			tunnel: ['case', bicycleIs('no'), c.noBicycleWay, c.pathTunnel],
 		},
 		surfaces: ['cyclocross', 'mtb', 'unknown'],
 		background: WHITE_UNDERLAY,
+		halo: true,
 	},
 	{
 		id: 'shared',
@@ -296,6 +306,7 @@ const WAYS: WayClass[] = [
 		color: { ...sameColor(c.mixedCycle), tunnel: c.mixedCycleTunnel },
 		surfaces: ['cyclocross', 'mtb', 'unknown'],
 		background: WHITE_UNDERLAY,
+		halo: true,
 	},
 	{
 		id: 'cycleway',
@@ -312,9 +323,13 @@ const WAYS: WayClass[] = [
 	},
 ];
 
-function wayWidth(way: WayClass): Expression {
+/** Width of a way, plus the halo on both sides: at most 0.8 px each, and never more than half the way. */
+function wayWidth(way: WayClass, halo = false): Expression {
 	const factor = way.bidirectionalBoost ? ['case', ['==', get('oneway'), true], 1, 1.5] : 1;
-	return zoomRamp((zoom) => ['*', tableValue(way.table, zoom), factor], TABLE_ZOOM + 3);
+	return zoomRamp((zoom) => {
+		const width = tableValue(way.table, zoom);
+		return ['+', ['*', width, factor], halo ? Math.min(1.6, width) : 0];
+	}, TABLE_ZOOM + 3);
 }
 
 function wayLayers(level: Level): Layer[] {
@@ -335,13 +350,14 @@ function wayLayers(level: Level): Layer[] {
 		const solid: SurfaceClass[] = (['road', 'cyclocross', 'mtb', 'unknown'] as const).filter(
 			(surface) => !way.surfaces.includes(surface)
 		);
-		if (way.surfaces.length > 0) {
+		if (way.halo || way.surfaces.length > 0) {
 			const [underlay, opacity] = way.background;
+			const filter = way.halo ? way.filter : ['all', way.filter, surfaceIn(way.surfaces)];
 			layers.push(
-				line(`${way.id}-underlay`, level, ['all', way.filter, surfaceIn(way.surfaces)], { 'line-cap': 'butt' }, {
+				line(`${way.id}-underlay`, level, filter, { 'line-cap': way.halo ? 'round' : 'butt' }, {
 					'line-color': underlay,
 					'line-opacity': opacity,
-					'line-width': width,
+					'line-width': way.halo ? wayWidth(way, true) : width,
 				})
 			);
 		}
@@ -394,7 +410,7 @@ export function roadLayers(level: Level): Layer[] {
 	const fill = line('road-fill', level, roads, { 'line-cap': 'round', 'line-sort-key': roadSortKey }, {
 		'line-color': ['step', ['zoom'], roadLowColor(), TABLE_ZOOM, roadFillColor()],
 		'line-width': zoomRamp(roadFillWidth),
-	}, 8);
+	}, LOW_ZOOM);
 	return [casing, fill, ...roadSurfaceLayers(level), ...wayLayers(level)];
 }
 

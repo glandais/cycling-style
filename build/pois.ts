@@ -73,12 +73,15 @@ const ruleTest = (rule: Rule) => ['in', ['get', rule.key], ['literal', rule.valu
 const NAME_LAYOUT = {
 	'text-field': ['step', ['zoom'], NO_TEXT, 17, ['format', ...nameSections()]],
 	'text-font': ['noto_sans_regular'],
-	'text-size': 10,
+	'text-size': 11,
 	'text-anchor': 'top',
 	'text-offset': [0, 0.8],
 	'text-optional': true,
 };
-const NAME_PAINT = { 'text-color': '#666666', 'text-halo-color': 'rgba(255,255,255,0.6)', 'text-halo-width': 1 };
+const NAME_PAINT = { 'text-color': '#555555', 'text-halo-color': 'rgba(255,255,255,0.8)', 'text-halo-width': 1.5 };
+
+/** Name and elevation of a peak or pass. */
+const PEAK_NAME = ['format', ...nameSections(), ['case', ['has', 'ele'], ['concat', '\n', ['to-string', ['get', 'ele']], ' m'], ''], {}];
 
 /** POI layers, from bottom to top. Top layers are placed first, so the earliest zooms take priority. */
 export function poiLayers(): Layer[] {
@@ -118,23 +121,21 @@ export function poiLayers(): Layer[] {
 		layout: {
 			'icon-image': ['match', ['get', 'kind'], 'saddle', 'cyclo:saddle', 'volcano', 'cyclo:volcano', 'cyclo:peak'],
 			'icon-size': 0.8,
-			'text-field': [
-				'step',
-				['zoom'],
-				NO_TEXT,
-				13,
-				['format', ...nameSections(), ['case', ['has', 'ele'], ['concat', '\n', ['to-string', ['get', 'ele']], ' m'], ''], {}],
-			],
+			// Passes are placed before peaks and named one zoom earlier: on a ridge, the summits around would take their place.
+			'symbol-sort-key': ['match', ['get', 'kind'], 'saddle', 0, 1],
+			'text-field': ['step', ['zoom'], ['case', ['==', ['get', 'kind'], 'saddle'], PEAK_NAME, NO_TEXT], 13, PEAK_NAME],
 			'text-font': ['noto_sans_regular'],
-			'text-size': 10,
+			// Passes are what a cyclist looks for: their names are larger than those of peaks.
+			'text-size': ['match', ['get', 'kind'], 'saddle', 13, 12],
 			'text-anchor': 'top',
 			'text-offset': [0, 0.7],
 			'text-optional': true,
 		},
 		paint: {
-			'text-color': ['match', ['get', 'kind'], 'volcano', '#b10000', '#d08f55'],
-			'text-halo-color': 'rgba(255,255,255,0.6)',
-			'text-halo-width': 1,
+			// Our choice: the #d08f55 of the CyclOSM icon is too pale for text over forests and scree.
+			'text-color': ['match', ['get', 'kind'], 'volcano', '#b10000', '#8a4f1d'],
+			'text-halo-color': 'rgba(255,255,255,0.8)',
+			'text-halo-width': 1.5,
 		},
 	} as unknown as Layer;
 

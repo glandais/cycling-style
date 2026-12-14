@@ -26,6 +26,9 @@ const DARK_COLORS: Record<string, string> = {
 	'#e0e0e0': '#2e3036',
 	'#e7ded5': '#2f2f33',
 	'#eeeeee': '#33353a',
+	'#e7e1da': '#26282b',
+	'#c9e2d6': '#22363a',
+	'#dcd6c8': '#35322c',
 	'#dce3e0': '#33383a',
 	// Roads
 	'#d4d4d4': '#4a4d52',
@@ -37,6 +40,11 @@ const DARK_COLORS: Record<string, string> = {
 	'#b1bb5d': '#a3ad55',
 	'#888888': '#6b7078',
 	'#777777': '#6b7078',
+	'#b4b4b4': '#50545a',
+	'#a6a6a6': '#70757d',
+	'#9c9c9c': '#5c6068',
+	'#b9b9b9': '#5a5e65',
+	'#999999': '#5c6068',
 	'#bbbbbb': '#5c6068',
 	'#bbffba': '#3f6b47',
 	'#ddffba': '#4d6b3f',
@@ -61,6 +69,7 @@ const DARK_COLORS: Record<string, string> = {
 	'#222222': '#dddddd',
 	'#444444': '#c4c4c4',
 	'#666666': '#b0b0b0',
+	'#555555': '#bcbcbc',
 	'#3a7ca5': '#7fc2ea',
 	'#ac39ac': '#e07fe0',
 	'#006ac3': '#5cb3ff',
@@ -68,6 +77,7 @@ const DARK_COLORS: Record<string, string> = {
 	'#3b029a': '#b79cff',
 	'#284623': '#9fce95',
 	'#d08f55': '#e0a877',
+	'#8a4f1d': '#e6b386',
 };
 
 type Rgba = { r: number; g: number; b: number; a: number };

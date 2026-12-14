@@ -23,6 +23,9 @@ export const palette = {
 	amenityArea: '#e0e0e0',
 	stadium: '#e7ded5', // derived: land * 0.97
 	bareGround: '#eee5dc',
+	rock: '#e7e1da', // our choice: slightly greyer than land, so that the texture can stay faint
+	wetland: '#c9e2d6', // our choice: a blue-green tint tells marshes from meadows without a strong texture
+	construction: '#dcd6c8',
 	parking: '#eeeeee',
 	military: '#ff5555',
 	boundary: '#888888',
@@ -45,7 +48,9 @@ export const roadColors = {
 	pathTunnel: '#00c0a0', // derived: lighten(path, 15%)
 	footwayTunnel: '#dcc3a6',
 	noBicycle: '#d4d4d4',
+	noBicycleWay: '#a6a6a6', // our choice: #d4d4d4 has no casing on paths and tracks, and vanishes on bare ground
 	motorway: '#d4d4d4',
+	motorwayLow: '#b9b9b9', // our choice: the single line of low zooms, where #d4d4d4 fades into the land
 	motorwayCycle: '#f4c3c3',
 	motorwayCase: '#f6f6f6',
 	primary: '#f4dfc3',
@@ -55,6 +60,9 @@ export const roadColors = {
 	standard: '#f6f6f6',
 	standardCase: '#888888',
 	tertiaryCase: '#777777',
+	// Our choice: lighter casings up to zoom 12, where the street mesh of a city would turn into a dark mass.
+	standardCaseFar: '#b4b4b4',
+	tertiaryCaseFar: '#9c9c9c',
 	pedestrianCase: '#bbbbbb',
 	// CyclOSM colours these by maxspeed, which Shortbread lacks; the implied speed is used instead.
 	livingStreet: '#bbffba',
@@ -78,15 +86,15 @@ export const osmColors = {
 	naturePark: palette.grass,
 	natureAgriculture: palette.farmland,
 	natureSand: palette.sand,
-	natureRock: palette.bareGround,
-	natureWetland: palette.grass,
+	natureRock: palette.rock,
+	natureWetland: palette.wetland,
 	natureLeisure: palette.grass,
 	areaResidential: palette.residential,
 	areaCommercial: palette.commercial,
 	areaIndustrial: palette.industrial,
 	areaWaste: palette.industrial,
 	areaBurial: palette.cemetery,
-	siteConstruction: palette.industrial,
+	siteConstruction: palette.construction,
 	siteEducation: palette.amenityArea,
 	siteHospital: palette.amenityArea,
 	siteDanger: palette.military,

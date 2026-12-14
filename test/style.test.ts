@@ -77,6 +77,27 @@ describe('generated style', () => {
 		expect(visible.map((layer) => (layer.paint as Record<string, unknown>)['fill-pattern'])).toEqual(['cyclo:pattern_danger']);
 	});
 
+	it('keeps area patterns translucent and construction sites unpatterned', () => {
+		const find = (id: string) => style.layers.find((layer) => layer.id === id)!;
+		for (const kind of ['wetland', 'rock', 'scree', 'danger']) {
+			const id = `cyclo-pattern-${kind}`;
+			expect((find(id).paint as Record<string, unknown>)['fill-opacity'], id).toBeLessThan(1);
+		}
+		expect(find('site-construction').paint).not.toHaveProperty('fill-pattern');
+		expect(JSON.stringify((find('land-wetland') as { filter: unknown }).filter)).toContain('"wet_meadow"');
+	});
+
+	it('draws roads from zoom 5 and their casing from zoom 10', () => {
+		expect(style.layers.find((layer) => layer.id === 'cyclo-surface-road-fill')!.minzoom).toBe(5);
+		expect(style.layers.find((layer) => layer.id === 'cyclo-surface-road-casing')!.minzoom).toBe(10);
+	});
+
+	it('underlays every way kind, whatever its surface except for cycleways', () => {
+		const filter = (kind: string) => JSON.stringify((style.layers.find((layer) => layer.id === `cyclo-surface-${kind}-underlay`) as { filter: unknown }).filter);
+		for (const kind of ['footway', 'steps', 'track', 'path', 'shared']) expect(filter(kind), kind).not.toContain('tracktype');
+		expect(filter('cycleway')).toContain('tracktype');
+	});
+
 	it('contains no relief', () => {
 		expect(Object.values(style.sources).some((source) => source.type === 'raster-dem')).toBe(false);
 		expect(style.layers.some((layer) => layer.type === 'hillshade')).toBe(false);
@@ -97,6 +118,15 @@ describe('dark style', () => {
 		const light = Object.keys(JSON.parse(readFileSync('public/sprites/cyclo.json', 'utf8')));
 		const icons = Object.keys(JSON.parse(readFileSync('public/sprites/cyclo-dark.json', 'utf8')));
 		expect(icons.sort()).toEqual(light.sort());
+	});
+
+	it('darkens the light colours of ways and areas', () => {
+		const light = JSON.stringify(style.layers);
+		const dark = JSON.stringify(buildDarkStyle(style).layers);
+		for (const colour of ['#b4b4b4', '#a6a6a6', '#8a4f1d']) {
+			expect(light, colour).toContain(colour);
+			expect(dark, colour).not.toContain(colour);
+		}
 	});
 });
 
