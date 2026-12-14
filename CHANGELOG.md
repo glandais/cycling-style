@@ -1,3 +1,14 @@
+# [1.2.0](https://github.com/glandais/cycling-style/compare/v1.1.1...v1.2.0) (2026-12-14)
+
+### Bug Fixes
+
+* hatch danger areas once and darken rock patterns in dark styles ([bc9571f](https://github.com/glandais/cycling-style/commit/bc9571fd223bdb1f91333dfba41e5d47790d89d3))
+
+### Features
+
+* make the map legible at every zoom ([3ddbec2](https://github.com/glandais/cycling-style/commit/3ddbec2fdb664c8b0fca2a832d37470843ea1d94))
+* show mountain passes and volcanoes ([47c2673](https://github.com/glandais/cycling-style/commit/47c2673c2c0c7a2c03048cda34759b5568b8e99f))
+
 ## [1.1.1](https://github.com/glandais/cycling-style/compare/v1.1.0...v1.1.1) (2026-12-11)
 
 ### Performance Improvements
