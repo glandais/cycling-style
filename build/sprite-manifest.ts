@@ -12,6 +12,7 @@ const COLORS = {
 	common: '#666666',
 	nature: '#284623',
 	peak: '#d08f55',
+	volcano: '#980000',
 	oneway: '#777777',
 	onewayCycle: '#ddddff',
 };
@@ -54,6 +55,8 @@ export const ICONS: { name: string; source: string; color: string; width?: numbe
 	{ name: 'hospital', source: `${VERSATILES}/maki/hospital.svg`, color: COLORS.health },
 	{ name: 'doctors', source: `${CARTO}/amenity/doctors.svg`, color: COLORS.health },
 	{ name: 'peak', source: `${CARTO}/natural/peak.svg`, color: COLORS.peak },
+	{ name: 'volcano', source: `${CARTO}/natural/peak.svg`, color: COLORS.volcano },
+	{ name: 'saddle', source: `${CARTO}/natural/saddle.svg`, color: COLORS.peak },
 	{ name: 'airport', source: `${VERSATILES}/maki/airport.svg`, ...TRANSIT },
 	{ name: 'airfield', source: `${VERSATILES}/maki/airfield.svg`, ...TRANSIT },
 	{ name: 'rail', source: `${VERSATILES}/maki/rail.svg`, ...TRANSIT },

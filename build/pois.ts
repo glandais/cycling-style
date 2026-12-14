@@ -113,9 +113,10 @@ export function poiLayers(): Layer[] {
 		source: SOURCE,
 		'source-layer': 'mountain_peaks',
 		minzoom: 12,
-		filter: ['==', ['get', 'kind'], 'peak'],
+		// Mountain passes come as saddles in Shortbread.
+		filter: ['in', ['get', 'kind'], ['literal', ['peak', 'volcano', 'saddle']]],
 		layout: {
-			'icon-image': 'cyclo:peak',
+			'icon-image': ['match', ['get', 'kind'], 'saddle', 'cyclo:saddle', 'volcano', 'cyclo:volcano', 'cyclo:peak'],
 			'icon-size': 0.8,
 			'text-field': [
 				'step',
@@ -130,7 +131,11 @@ export function poiLayers(): Layer[] {
 			'text-offset': [0, 0.7],
 			'text-optional': true,
 		},
-		paint: { 'text-color': '#d08f55', 'text-halo-color': 'rgba(255,255,255,0.6)', 'text-halo-width': 1 },
+		paint: {
+			'text-color': ['match', ['get', 'kind'], 'volcano', '#b10000', '#d08f55'],
+			'text-halo-color': 'rgba(255,255,255,0.6)',
+			'text-halo-width': 1,
+		},
 	} as unknown as Layer;
 
 	return [peaks, ...groups.reverse(), parking];

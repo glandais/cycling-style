@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { createExpression, latest, validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
+import { createExpression, featureFilter, latest, validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import { osm } from '@versatiles/style';
 import type { StyleSpecification } from '@maplibre/maplibre-gl-style-spec';
 import { bilingual, LANGUAGES } from '../build/bilingual.ts';
@@ -106,6 +106,25 @@ describe('road cycling style', () => {
 		}
 		expect(road.layers.some((layer) => layer.id.endsWith('-underlay'))).toBe(false);
 		expect(find('cyclo-surface-road-fill')).toEqual(style.layers.find((layer) => layer.id === 'cyclo-surface-road-fill'));
+	});
+});
+
+describe('mountain peaks', () => {
+	/** Whether the peak layer draws a feature of this kind, and with which icon. */
+	function peak(kind: string): { shown: boolean; icon: string } {
+		const layer = style.layers.find((layer) => layer.id === 'cyclo-poi-peak')! as { filter: unknown; layout: Record<string, unknown> };
+		const feature = { type: 1, properties: { kind, name: 'Col' } } as never;
+		const filter = featureFilter(layer.filter as never, 'cyclo-poi-peak.filter');
+		const icon = createExpression(layer.layout['icon-image'], latest.layout_symbol['icon-image'] as never);
+		if (icon.result === 'error') throw new Error(icon.value.map((error) => error.message).join());
+		return { shown: filter.filter({ zoom: 14 }, feature), icon: String(icon.value.evaluateWithoutErrorHandling({ zoom: 14 }, feature)) };
+	}
+
+	it('draws peaks, volcanoes and mountain passes, each with its icon', () => {
+		expect(peak('peak')).toEqual({ shown: true, icon: 'cyclo:peak' });
+		expect(peak('saddle')).toEqual({ shown: true, icon: 'cyclo:saddle' });
+		expect(peak('volcano')).toEqual({ shown: true, icon: 'cyclo:volcano' });
+		expect(peak('cliff').shown).toBe(false);
 	});
 });
 
