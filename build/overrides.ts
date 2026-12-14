@@ -58,8 +58,9 @@ const PATCHES: Record<string, Patch> = {
 	},
 	// Canal areas have no VersaTiles layer.
 	'water-area-small': { filter: kindIn('reservoir', 'basin', 'dock', 'canal') },
-	// CyclOSM hatches danger areas instead of filling them: see patterns.ts.
-	'site-dangerarea': { paint: { 'fill-color': 'rgba(0,0,0,0)' } },
+	// CyclOSM hatches danger areas instead of filling them: see patterns.ts. The VersaTiles
+	// layer is hidden, as its own hatch pattern would be drawn under the CyclOSM one.
+	'site-dangerarea': { layout: { visibility: 'none' } },
 	'land-park': { paint: { 'fill-color': palette.grass } },
 	'land-vegetation': {
 		paint: { 'fill-color': ['match', kind, 'heath', palette.heath, palette.scrub] },

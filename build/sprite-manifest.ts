@@ -66,11 +66,14 @@ export const ICONS: { name: string; source: string; color: string; width?: numbe
 	{ name: 'oneway_cycle', color: COLORS.onewayCycle, ...ONEWAY },
 ];
 
-/** Fill patterns of base.mss, kept in their original colours and at their original size. */
-export const PATTERNS: { name: string; source: string }[] = [
+/**
+ * Fill patterns of base.mss, kept at their original size and, in the light sheet, in their original colours.
+ * Single-colour patterns give that colour, so that the dark sheet can recolour them.
+ */
+export const PATTERNS: { name: string; source: string; color?: string }[] = [
 	{ name: 'pattern_wetland', source: `${CARTO}/wetland.png` },
-	{ name: 'pattern_rock', source: `${CARTO}/rock_overlay.png` },
-	{ name: 'pattern_scree', source: `${CARTO}/scree_overlay.png` },
+	{ name: 'pattern_rock', source: `${CARTO}/rock_overlay.png`, color: '#cfcdca' },
+	{ name: 'pattern_scree', source: `${CARTO}/scree_overlay.png`, color: '#cbc9c6' },
 	{ name: 'pattern_scrub', source: `${CARTO}/scrub.png` },
 	{ name: 'pattern_vineyard', source: `${CARTO}/vineyard.png` },
 	{ name: 'pattern_orchard', source: `${CARTO}/orchard.png` },

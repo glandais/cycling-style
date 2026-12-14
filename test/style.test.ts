@@ -70,6 +70,13 @@ describe('generated style', () => {
 		}
 	});
 
+	it('hatches danger areas with a single pattern', () => {
+		const visible = style.layers.filter(
+			(layer) => layer.type === 'fill' && layer.layout?.visibility !== 'none' && JSON.stringify(layer.filter ?? []).includes('"danger_area"')
+		);
+		expect(visible.map((layer) => (layer.paint as Record<string, unknown>)['fill-pattern'])).toEqual(['cyclo:pattern_danger']);
+	});
+
 	it('contains no relief', () => {
 		expect(Object.values(style.sources).some((source) => source.type === 'raster-dem')).toBe(false);
 		expect(style.layers.some((layer) => layer.type === 'hillshade')).toBe(false);

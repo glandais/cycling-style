@@ -17,12 +17,23 @@ function recolor(svg: string, color: string): string {
 		.replace(/<svg\b/, `<svg fill="${color}"`);
 }
 
-/** Renders a pattern at its natural size, multiplied by the pixel ratio. */
-async function renderPattern(source: string, ratio: 1 | 2): Promise<{ input: Buffer; width: number; height: number }> {
+/** Renders a pattern at its natural size, multiplied by the pixel ratio, optionally in a single colour. */
+async function renderPattern(
+	source: string,
+	ratio: 1 | 2,
+	color?: string
+): Promise<{ input: Buffer; width: number; height: number }> {
 	let image = sharp(source, { density: 72 * ratio });
 	if (source.endsWith('.png') && ratio > 1) {
 		const { width, height } = await image.metadata();
 		image = image.resize(width * ratio, height * ratio, { kernel: 'nearest' });
+	}
+	if (color) {
+		// Keeps the shape, from the alpha channel, and replaces every pixel's colour.
+		const { data, info } = await image.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+		const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+		for (let i = 0; i < data.length; i += 4) [data[i], data[i + 1], data[i + 2]] = [r, g, b];
+		image = sharp(data, { raw: info });
 	}
 	const { data, info } = await image.png().toBuffer({ resolveWithObject: true });
 	return { input: data, width: info.width, height: info.height };
@@ -50,8 +61,9 @@ async function renderSheet(ratio: 1 | 2, dark: boolean): Promise<void> {
 		})
 	);
 	const patterns = await Promise.all(
-		PATTERNS.map(async ({ name, source }) => {
-			const { input, width, height } = await renderPattern(source, ratio);
+		PATTERNS.map(async ({ name, source, color }) => {
+			// Light patterns would glare on a dark background.
+			const { input, width, height } = await renderPattern(source, ratio, dark && color ? darkColor(color) : undefined);
 			return { name, input, width, height, w: width + 2 * PADDING, h: height + 2 * PADDING, x: 0, y: 0 };
 		})
 	);
