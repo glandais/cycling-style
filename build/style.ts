@@ -75,7 +75,10 @@ export async function buildStyle(spriteUrl = SPRITE_URL): Promise<StyleSpecifica
 		},
 	});
 	style.name = 'cycling-style';
-	style.layers = assembleLayers(translateLabels(insertPatterns(applyOverrides(style.layers))));
+	// @versatiles/style may bundle its own copy of the style spec, whose types may not match ours.
+	style.layers = assembleLayers(
+		translateLabels(insertPatterns(applyOverrides(style.layers))),
+	) as typeof style.layers;
 	return inlineSources(style);
 }
 
