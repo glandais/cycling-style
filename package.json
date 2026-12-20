@@ -62,7 +62,7 @@
   },
   "devDependencies": {
     "@maplibre/maplibre-gl-style-spec": "27.2.0",
-    "@semantic-release/changelog": "7.0.0",
+    "@semantic-release/changelog": "8.0.0",
     "@semantic-release/git": "12.0.0",
     "@types/node": "26.6.11",
     "@versatiles/png-renderer": "2.10.0",
